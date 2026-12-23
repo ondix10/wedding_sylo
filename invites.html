@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Liens invités</title>
+<meta name="robots" content="noindex">
+<style>
+  :root{--red:#8e0a14;--gold:#c9952f;--ink:#2b1a14}
+  *{box-sizing:border-box;margin:0;padding:0;min-width:0}
+  body{font:16px/1.5 system-ui,sans-serif;background:#f6efe2;color:var(--ink);padding:20px 16px 60px;max-width:640px;margin:0 auto}
+  h1{font:600 26px Georgia,serif;color:var(--red)}
+  p.sub{color:#7a6a5a;margin-bottom:18px}
+  form{display:grid;grid-template-columns:minmax(0,1fr) 90px;gap:8px;background:#fff;padding:14px;border-radius:12px;border:1px solid #e5d7bd}
+  form label{font-size:12px;color:#7a6a5a;display:block;margin-bottom:4px}
+  input{width:100%;font:16px system-ui;padding:10px;border:1px solid #d9c8a8;border-radius:8px}
+  button,.b{font:600 14px system-ui;border:0;border-radius:8px;padding:11px 14px;cursor:pointer;text-decoration:none;display:inline-block;text-align:center}
+  .add{grid-column:1/-1;background:var(--red);color:#fff}
+  .bar{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0 8px}
+  .bar button{background:#fff;border:1px solid #d9c8a8;color:var(--ink)}
+  .g{background:#fff;border:1px solid #e5d7bd;border-radius:12px;padding:12px 14px;margin-top:10px}
+  .g h3{font:600 17px Georgia,serif}
+  .g .meta{font-size:13px;color:#7a6a5a}
+  .g code{display:block;font-size:12px;word-break:break-all;background:#faf6ee;padding:6px 8px;border-radius:6px;margin:8px 0}
+  .g .acts{display:flex;gap:8px;flex-wrap:wrap}
+  .g .acts .b{background:#f1e6cf;color:var(--ink);padding:8px 12px}
+  .g .acts .wa{background:#1f9d55;color:#fff}
+  .g .acts .del{background:none;color:#a33}
+  .empty{color:#7a6a5a;margin-top:14px}
+  textarea{width:100%;height:140px;font:12px monospace;margin-top:8px;border:1px solid #d9c8a8;border-radius:8px;padding:8px}
+  .note{font-size:13px;color:#7a6a5a;margin-top:20px}
+</style>
+</head>
+<body>
+<h1>Liens des invités</h1>
+<p class="sub">Chaque invité reçoit une invitation à son nom, avec son code et son QR code d'accès.</p>
+
+<form id="f">
+  <div><label for="n">Nom de l'invité</label><input id="n" required placeholder="Maman Bijou"></div>
+  <div><label for="t">Table</label><input id="t" placeholder="—"></div>
+  <button class="add" type="submit">Ajouter l'invité</button>
+</form>
+
+<div class="bar">
+  <button id="csv">Copier la liste (CSV)</button>
+  <button id="dl">Télécharger le CSV</button>
+</div>
+<textarea id="csvOut" hidden readonly></textarea>
+<div id="list"></div>
+<p class="note">La liste reste dans ce navigateur. Gardez le CSV : il sert de liste de contrôle à l'entrée (code ↔ nom ↔ table).</p>
+
+<script src="config.js"></script>
+<script src="shared.js"></script>
+<script>
+{
+  const C = window.WEDDING, $ = s => document.querySelector(s);
+  const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const KEY = "invites-" + C.prefixeCode;
+  let L = [];
+  try { L = JSON.parse(localStorage.getItem(KEY) || "[]"); } catch (_) {}
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(L)); } catch (_) {} };
+  const base = location.href.replace(/invites\.html.*$/, "index.html").split("?")[0];
+  const link = g => `${base}?g=${Billet.encode(g)}`;
+  const msg = g => `Bonjour ${g.nom}, ${C.prenom1} & ${C.prenom2} ont le plaisir de vous inviter à leur mariage. Voici votre invitation personnelle, avec votre QR code d'accès : ${link(g)}`;
+
+  function render() {
+    $("#list").innerHTML = L.length ? L.map((g, i) => `
+      <div class="g">
+        <h3>${esc(g.nom)}</h3>
+        <p class="meta">${esc(Billet.code(g))}${g.table ? " · table " + esc(g.table) : ""}</p>
+        <code>${esc(link(g))}</code>
+        <div class="acts">
+          <button class="b" data-copy="${i}">Copier le lien</button>
+          <a class="b wa" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(msg(g))}">WhatsApp</a>
+          <a class="b" target="_blank" rel="noopener" href="${esc(link(g))}">Voir</a>
+          <button class="b del" data-del="${i}">Retirer</button>
+        </div>
+      </div>`).join("") : `<p class="empty">Aucun invité pour l'instant.</p>`;
+  }
+  $("#f").addEventListener("submit", e => {
+    e.preventDefault();
+    const g = { nom: $("#n").value.trim(), places: 1, table: $("#t").value.trim() };
+    if (!g.nom) return;
+    L.unshift(g); save(); render(); e.target.reset(); $("#n").focus();
+  });
+  $("#list").addEventListener("click", async e => {
+    const c = e.target.dataset.copy, d = e.target.dataset.del;
+    if (c !== undefined) {
+      try { await navigator.clipboard.writeText(link(L[c])); e.target.textContent = "Copié ✓"; }
+      catch (_) { e.target.textContent = "Copie impossible"; }
+      setTimeout(() => e.target.textContent = "Copier le lien", 1500);
+    }
+    if (d !== undefined) { L.splice(d, 1); save(); render(); }
+  });
+  const csv = () => ["code;nom;table;lien", ...L.map(g => [Billet.code(g), g.nom, g.table, link(g)].map(v => `"${String(v).replace(/"/g, '""')}"`).join(";"))].join("\n");
+  $("#csv").addEventListener("click", async () => {
+    const t = $("#csvOut"); t.hidden = false; t.value = csv();
+    try { await navigator.clipboard.writeText(t.value); $("#csv").textContent = "Copié ✓"; } catch (_) { t.select(); }
+  });
+  $("#dl").addEventListener("click", () => {
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob(["\ufeff" + csv()], { type: "text/csv" }));
+    a.download = "invites.csv"; document.body.appendChild(a); a.click(); a.remove();
+  });
+  render();
+}
+</script>
+</body>
+</html>

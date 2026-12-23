@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Invitation de mariage</title>
+<meta name="claude:search" content="Invitation de mariage interactive rouge et or pour mobile. Deux panneaux de velours rouge noués d'un ruban doré s'ouvrent sur le logo des mariés, puis pour révéler un rideau de velours qui s'ouvre sur les mariés sous un projecteur, puis une enveloppe en dentelle, un calendrier à feuilleter, le programme de la soirée, le lieu, le code vestimentaire et un formulaire RSVP. Faire-part numérique glamour.">
+<meta name="theme-color" content="#1a0204">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Great+Vibes&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="locked">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <filter id="silk" x="0" y="0" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.0035 0.009" numOctaves="2" seed="4" result="n"/>
+      <feGaussianBlur stdDeviation="6" in="n" result="b"/>
+      <feDiffuseLighting in="b" surfaceScale="38" lighting-color="#ff3b3b" diffuseConstant="1.1" result="l">
+        <feDistantLight azimuth="225" elevation="38"/>
+      </feDiffuseLighting>
+      <feComposite in="l" in2="SourceGraphic" operator="arithmetic" k1="1.2" k2="0" k3="0" k4="0"/>
+    </filter>
+  </defs>
+</svg>
+
+<main id="app">
+
+  <!-- ================= SCÈNE : rideau + couple ================= -->
+  <section id="hero">
+    <img class="scene" src="assets/scene.jpg" alt="David et Syntyche">
+    <div class="veil"></div>
+    <div class="dust" id="dust"></div>
+    <div class="hero-text">
+      <p class="small it">Avec leurs familles</p>
+      <h1><span data-cfg="prenom1"></span><em>&amp;</em><span data-cfg="prenom2"></span></h1>
+      <p class="small it">vous invitent à célébrer leur mariage</p>
+      <p class="date" id="heroDate"></p>
+      <p class="small it" data-cfg="lieu"></p>
+    </div>
+    <div class="curtain cl"></div>
+    <div class="curtain cr"></div>
+    <div class="valance"></div>
+    <a class="cue" href="#letter" aria-label="Découvrir la suite de l'invitation"><span></span></a>
+  </section>
+
+  <!-- ================= LETTRE ================= -->
+  <section id="letter">
+    <div class="silk"></div>
+    <div class="lstage" id="lstage">
+      <article class="paper" id="paper">
+        <h2 class="script">Chère famille<br>et chers amis</h2>
+        <div id="letterTxt"></div>
+        <p class="script sign" id="sign"></p>
+      </article>
+      <div class="env" id="env">
+        <div class="env-back"></div>
+        <div class="env-front"></div>
+        <div class="env-flap"></div>
+        <div class="env-seal"><img src="assets/logo.webp" alt=""></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= SAVE THE DATE ================= -->
+  <section id="sdate" class="dark">
+    <h2 class="script gold">Réservez la date</h2>
+    <p class="small it soft">Notre jour approche</p>
+    <div class="cal-wrap">
+      <div class="cord"></div>
+      <div class="rings"><i></i><i></i></div>
+      <div class="cal" id="cal"></div>
+    </div>
+    <div class="when" id="when">
+      <p class="big" id="longDate"></p>
+      <p class="small it soft" data-cfg="accroche"></p>
+      <button class="gold-btn sm" id="addCal">Ajouter au calendrier</button>
+    </div>
+  </section>
+
+  <!-- ================= PROGRAMME ================= -->
+  <section id="evening">
+    <h2 class="script gold">La soirée</h2>
+    <p class="small it soft">Le déroulé de notre nuit</p>
+    <div class="ivory"><ol class="timeline" id="timeline"></ol></div>
+  </section>
+
+  <!-- ================= LIEU ================= -->
+  <section id="where" class="dark">
+    <h2 class="script gold">Le lieu</h2>
+    <div class="arch" id="arch"><img id="lieuPhoto" alt="" hidden></div>
+    <h3 class="venue" data-cfg="lieu"></h3>
+    <p class="small it soft" data-cfg="adresse"></p>
+    <a class="gold-btn sm" id="dirBtn" target="_blank" rel="noopener">Itinéraire</a>
+    <div class="map" id="map"></div>
+    <div class="parking"><h4 class="script gold">Parking</h4><p data-cfg="parking"></p></div>
+  </section>
+
+  <!-- ================= DRESS CODE ================= -->
+  <section id="dress" class="dark">
+    <div class="silk dim"></div>
+    <div class="inner">
+      <h2 class="script gold">Code vestimentaire</h2>
+      <p class="small it soft" id="dressIntro"></p>
+      <div class="swatches" id="swatches"></div>
+      <div class="dots" id="dots"></div>
+      <div class="dress-txt">
+        <h4 class="script gold">Pour elle</h4><p id="dElle"></p>
+        <h4 class="script gold">Pour lui</h4><p id="dLui"></p>
+        <h4 class="script gold">À noter</h4><p id="dNote"></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= NOTES ================= -->
+  <section id="notes">
+    <div id="noteCards"></div>
+  </section>
+
+  <!-- ================= ACCÈS (QR code) ================= -->
+  <section id="pass">
+    <h2 class="script gold">Votre accès</h2>
+    <p class="small it soft">Présentez ce code à l'entrée</p>
+    <div class="ticket">
+      <div class="qr" id="qr"></div>
+      <div class="t-info">
+        <p class="t-lbl">Invité(e)</p>
+        <p class="t-name" id="gName"></p>
+        <p class="t-code" id="gCode"></p>
+        <p class="t-when" id="gWhen"></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= RSVP ================= -->
+  <section id="rsvp">
+    <h2 class="script gold">Serez-vous des nôtres ?</h2>
+    <p class="small it soft" id="rsvpLimit"></p>
+    <div class="ivory">
+      <form id="rsvpForm">
+        <label for="fNom">Votre nom complet</label>
+        <input id="fNom" name="nom" required autocomplete="name">
+        <fieldset>
+          <legend>Serez-vous présent(e) ?</legend>
+          <label class="opt"><input type="radio" name="presence" value="Avec plaisir" checked> Avec plaisir</label>
+          <label class="opt"><input type="radio" name="presence" value="Hélas non"> Hélas, je ne pourrai pas</label>
+        </fieldset>
+        <fieldset id="drinks">
+          <legend>Votre boisson</legend>
+          <div class="chips" id="chips"></div>
+        </fieldset>
+        <button class="red-btn" type="submit">Envoyer ma réponse</button>
+      </form>
+      <div id="thanks" hidden></div>
+    </div>
+    <img class="fin-logo" src="assets/logo.webp" alt="Logo du mariage">
+    <p class="fin script gold" id="fin"></p>
+  </section>
+</main>
+
+
+<!-- ================= OUVERTURE : ruban et sceau sur le rideau ================= -->
+<div id="intro" role="button" tabindex="0" aria-label="Ouvrir l'invitation">
+  <div class="sparks" id="sparks"></div>
+  <div class="ribbon"></div>
+  <div class="seal" id="seal">
+    <svg class="wax" viewBox="0 0 120 120" aria-hidden="true">
+      <defs>
+        <radialGradient id="waxR" cx=".38" cy=".32" r=".8"><stop offset="0" stop-color="#c0182e"/><stop offset=".5" stop-color="#8e0a20"/><stop offset="1" stop-color="#4a0412"/></radialGradient>
+        <filter id="waxSh"><feDropShadow dx="0" dy="5" stdDeviation="5" flood-color="#000" flood-opacity=".55"/></filter>
+      </defs>
+      <path filter="url(#waxSh)" fill="url(#waxR)" d="M60 4 C73 3 82 11 92 13 C103 16 110 26 112 38 C115 48 118 57 115 68 C113 80 109 89 100 97 C92 105 82 113 70 114 C58 116 46 115 36 109 C26 104 16 96 11 85 C6 74 4 63 7 52 C9 40 13 30 22 22 C31 13 46 5 60 4Z"/>
+      <circle cx="60" cy="60" r="45" fill="none" stroke="#e3bf6b" stroke-width="2.2"/>
+      <circle cx="60" cy="60" r="41.5" fill="none" stroke="#f6dd9a" stroke-width=".7" opacity=".7"/>
+    </svg>
+    <img src="assets/logo.webp" alt="Logo du mariage">
+  </div>
+</div>
+
+<script src="config.js"></script>
+<script src="lib/qrcode.js"></script>
+<script src="shared.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
