@@ -26,6 +26,20 @@
   $("#dust").innerHTML = Array.from({ length: 36 }, () =>
     `<i style="left:${(Math.random() * 100).toFixed(1)}%;top:${(Math.random() * 30).toFixed(1)}%;animation-duration:${(6 + Math.random() * 8).toFixed(1)}s;animation-delay:${(Math.random() * 8).toFixed(1)}s"></i>`).join("");
 
+  // ---------- Le nom remplit la largeur entre les rideaux, sans jamais déborder ----------
+  const h1 = $(".hero-text h1");
+  function fitTitle() {
+    h1.style.fontSize = "";
+    const max = h1.parentElement.clientWidth;
+    let size = parseFloat(getComputedStyle(h1).fontSize);
+    h1.style.display = "inline-block";
+    while (h1.scrollWidth > max && size > 26) { size -= 1; h1.style.fontSize = size + "px"; }
+    h1.style.display = "";
+  }
+  fitTitle();
+  document.fonts?.ready.then(fitTitle);
+  addEventListener("resize", fitTitle);
+
   // ---------- Ouverture : ruban + sceau ----------
   $("#sparks").innerHTML = Array.from({ length: 26 }, () =>
     `<i style="left:${(Math.random() * 100).toFixed(1)}%;top:${(Math.random() * 100).toFixed(1)}%;animation-delay:${(Math.random() * 4).toFixed(2)}s;animation-duration:${(2.5 + Math.random() * 3).toFixed(1)}s"></i>`).join("");
@@ -37,6 +51,9 @@
     setTimeout(() => { intro.remove(); }, 1600);
   };
   intro.addEventListener("click", openBox);
+  // Ouverture automatique : le sceau saute tout seul peu après le chargement
+  const autoOpen = () => setTimeout(openBox, 2600);
+  if (document.readyState === "complete") autoOpen(); else addEventListener("load", autoOpen, { once: true });
   intro.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openBox(); } });
 
   // ---------- Lettre : sort de l'enveloppe puis se pose ----------
